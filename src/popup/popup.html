@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Rail Booking Autofill</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <main class="popup">
+    <section id="routeSection" class="route" hidden>
+      <div class="route-text">
+        <span class="route-label">Journey</span>
+        <span id="routeText"></span>
+      </div>
+      <button type="button" id="swapRouteButton" class="link-button" aria-label="Swap From and To stations">&#8644; Swap</button>
+    </section>
+    <header class="popup-header">
+      <h1>Passengers to fill</h1>
+      <span id="selectionSummary" class="summary"></span>
+    </header>
+    <ul id="passengerList" class="passenger-list"></ul>
+    <p id="emptyMessage" class="empty" hidden>No passengers saved yet.</p>
+    <footer class="popup-footer">
+      <span id="statusMessage" class="status" role="status"></span>
+      <button type="button" id="openSettingsButton" class="link-button">Edit passengers &amp; settings</button>
+    </footer>
+  </main>
+  <template id="passengerItemTemplate">
+    <li class="passenger-item">
+      <label>
+        <input type="checkbox" name="selected">
+        <span class="passenger-name"></span>
+        <span class="passenger-meta"></span>
+      </label>
+    </li>
+  </template>
+  <script src="../shared/constants.js"></script>
+  <script src="../shared/settings-store.js"></script>
+  <script src="../shared/station-store.js"></script>
+  <script src="../shared/passenger-selection.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

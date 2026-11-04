@@ -1,0 +1,67 @@
+{
+  "manifest_version": 3,
+  "name": "Rail Booking Autofill",
+  "version": "1.5.0",
+  "description": "Fills your saved passengers, journey search and booking preferences on the IRCTC website. Not affiliated with IRCTC.",
+  "icons": {
+    "16": "assets/icons/icon-16.png",
+    "32": "assets/icons/icon-32.png",
+    "48": "assets/icons/icon-48.png",
+    "128": "assets/icons/icon-128.png"
+  },
+  "permissions": [
+    "storage",
+    "activeTab"
+  ],
+  "options_ui": {
+    "page": "src/options/options.html",
+    "open_in_tab": true
+  },
+  "action": {
+    "default_title": "Rail Booking Autofill",
+    "default_icon": {
+      "16": "assets/icons/icon-16.png",
+      "32": "assets/icons/icon-32.png",
+      "48": "assets/icons/icon-48.png",
+      "128": "assets/icons/icon-128.png"
+    },
+    "default_popup": "src/popup/popup.html"
+  },
+  "background": {
+    "service_worker": "src/background/service-worker.js"
+  },
+  "commands": {
+    "refill-passengers": {
+      "suggested_key": {
+        "default": "Alt+Shift+P",
+        "mac": "Alt+Shift+P"
+      },
+      "description": "Fill passengers and booking options again"
+    }
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://www.irctc.co.in/*"
+      ],
+      "js": [
+        "src/shared/constants.js",
+        "src/shared/settings-store.js",
+        "src/shared/ist-clock.js",
+        "src/shared/station-store.js",
+        "src/content/dom-utils.js",
+        "src/content/toast.js",
+        "src/content/tatkal-countdown.js",
+        "src/content/passenger-dialog.js",
+        "src/content/booking-page-autofill.js",
+        "src/content/journey-search-autofill.js",
+        "src/content/station-list-sync.js",
+        "src/content/main.js"
+      ],
+      "css": [
+        "src/content/content.css"
+      ],
+      "run_at": "document_idle"
+    }
+  ]
+}

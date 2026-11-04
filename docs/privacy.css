@@ -1,0 +1,32 @@
+body {
+  margin: 0;
+  background: #f2f4f8;
+  color: #20242c;
+  font: 15px/1.6 Arial, sans-serif;
+}
+
+.policy {
+  max-width: 760px;
+  margin: 32px auto;
+  padding: 24px 28px;
+  background: #fff;
+  border: 1px solid #dfe4eb;
+  border-radius: 10px;
+}
+
+h1 {
+  margin-top: 0;
+  color: #213d77;
+  font-size: 24px;
+}
+
+h2 {
+  margin-top: 28px;
+  color: #213d77;
+  font-size: 18px;
+}
+
+.meta {
+  color: #687085;
+  font-size: 13px;
+}

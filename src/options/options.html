@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Rail Booking Autofill – Settings</title>
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <main class="settings">
+    <h1>Rail Booking Autofill</h1>
+    <p class="hint">Works on the IRCTC website (irctc.co.in). Not affiliated with or endorsed by IRCTC or Indian Railways.</p>
+    <p class="hint">Ticked passengers are added automatically when the IRCTC passenger details page opens. You can also tick them from the extension icon. Data is stored only in this browser.</p>
+    <form id="settingsForm" novalidate>
+      <section class="card">
+        <h2>Journey search</h2>
+        <p class="hint">Filled on the IRCTC train search page. You still click "Search Trains" yourself.</p>
+        <p id="stationListStatus" class="hint"></p>
+        <div class="journey-grid">
+          <div class="route-row">
+            <div class="station-picker">
+              <label for="fromStation">From station</label>
+              <input type="text" id="fromStation" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="fromStationList" placeholder="Type station name or code">
+              <ul id="fromStationList" class="station-suggestions" role="listbox" hidden></ul>
+            </div>
+            <button type="button" id="swapStationsButton" class="btn btn-secondary btn-swap" aria-label="Swap From and To stations" title="Swap From and To">&#8644;</button>
+            <div class="station-picker">
+              <label for="toStation">To station</label>
+              <input type="text" id="toStation" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="toStationList" placeholder="Type station name or code">
+              <ul id="toStationList" class="station-suggestions" role="listbox" hidden></ul>
+            </div>
+          </div>
+          <label class="field">
+            <span>Journey date</span>
+            <select id="dateMode"></select>
+          </label>
+          <label class="field" id="dateField">
+            <span>Date</span>
+            <input type="date" id="journeyDate">
+          </label>
+          <label class="field">
+            <span>Quota</span>
+            <select id="quota"></select>
+          </label>
+          <label class="field">
+            <span>Concession</span>
+            <select id="concession"></select>
+          </label>
+        </div>
+      </section>
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <h2>Passengers</h2>
+            <p id="selectionSummary" class="hint"></p>
+          </div>
+          <button type="button" id="addPassengerButton" class="btn btn-secondary">+ Add passenger</button>
+        </div>
+        <div class="passenger-grid passenger-grid--head">
+          <span>Fill</span>
+          <span>#</span>
+          <span>Name</span>
+          <span>Age</span>
+          <span>Gender</span>
+          <span></span>
+        </div>
+        <div id="passengerList"></div>
+        <p id="emptyMessage" class="hint">No passengers added yet.</p>
+      </section>
+      <section class="card">
+        <h2>Contact</h2>
+        <label class="field">
+          <span>Mobile number (optional)</span>
+          <input type="text" id="mobileNumber" inputmode="numeric" maxlength="10" placeholder="10 digit mobile number">
+        </label>
+      </section>
+      <section class="card">
+        <h2>Booking options</h2>
+        <div class="options-grid">
+          <label class="field">
+            <span>Payment option</span>
+            <select id="paymentType"></select>
+          </label>
+          <label class="field">
+            <span>Travel insurance</span>
+            <select id="travelInsurance"></select>
+          </label>
+          <label class="field">
+            <span>Consider for auto upgradation</span>
+            <select id="autoUpgradation"></select>
+          </label>
+        </div>
+        <p class="hint">"Book only if confirm berths are allotted" is always selected. Press Alt+Shift+P on the IRCTC page to fill again (change it at chrome://extensions/shortcuts).</p>
+      </section>
+      <div class="actions">
+        <span id="statusMessage" class="status" role="status"></span>
+        <button type="submit" class="btn btn-primary">Save</button>
+      </div>
+    </form>
+  </main>
+  <template id="passengerRowTemplate">
+    <div class="passenger-grid passenger-row">
+      <input type="checkbox" name="selected" class="row-select" aria-label="Fill this passenger">
+      <span class="row-index"></span>
+      <input type="text" name="name" placeholder="Full name">
+      <input type="number" name="age" placeholder="Age">
+      <select name="gender">
+        <option value="">Select</option>
+      </select>
+      <button type="button" class="btn btn-remove" aria-label="Remove passenger">Remove</button>
+    </div>
+  </template>
+  <template id="stationOptionTemplate">
+    <li class="station-option" role="option">
+      <span class="station-option-name"></span>
+      <span class="station-option-city"></span>
+    </li>
+  </template>
+  <script src="../shared/constants.js"></script>
+  <script src="../shared/settings-store.js"></script>
+  <script src="../shared/passenger-selection.js"></script>
+  <script src="../shared/ist-clock.js"></script>
+  <script src="../shared/station-store.js"></script>
+  <script src="station-picker.js"></script>
+  <script src="journey-section.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>
