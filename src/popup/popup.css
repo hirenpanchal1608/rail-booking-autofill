@@ -71,7 +71,33 @@ h1 {
   list-style: none;
 }
 
+.passenger-item {
+  display: flex;
+  align-items: center;
+}
+
+.passenger-item.is-dragging {
+  opacity: 0.6;
+}
+
+.drag-handle {
+  padding: 4px 2px;
+  border: 0;
+  background: none;
+  color: #9aa1ad;
+  font-size: 14px;
+  letter-spacing: -4px;
+  cursor: grab;
+  touch-action: none;
+}
+
+.drag-handle:hover,
+.drag-handle:focus-visible {
+  color: #213d77;
+}
+
 .passenger-item label {
+  flex: 1;
   display: grid;
   grid-template-columns: 20px 1fr auto;
   align-items: center;

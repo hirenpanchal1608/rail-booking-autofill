@@ -25,6 +25,15 @@ class OptionsPage {
     this.journeySection.init(settings.journey, await StationStore.load());
     Object.entries(this.bookingSelects).forEach(([key, { element }]) => element.value = settings[key]);
     this.addButton.addEventListener('click', () => this.addRow());
+    new ListReorder({
+      container: this.passengerList,
+      itemSelector: '.passenger-row',
+      handleSelector: '.drag-handle',
+      onReorder: () => {
+        this.refreshRows();
+        this.showStatus('Order changed. Click Save to keep it.', 'info');
+      }
+    });
     this.form.addEventListener('submit', event => this.save(event));
     this.refreshRows();
   }

@@ -56,6 +56,7 @@
           <button type="button" id="addPassengerButton" class="btn btn-secondary">+ Add passenger</button>
         </div>
         <div class="passenger-grid passenger-grid--head">
+          <span></span>
           <span>Fill</span>
           <span>#</span>
           <span>Name</span>
@@ -99,6 +100,7 @@
   </main>
   <template id="passengerRowTemplate">
     <div class="passenger-grid passenger-row">
+      <button type="button" class="drag-handle" aria-label="Drag to reorder, or press Alt+Up/Down" title="Drag to reorder (Alt+↑/↓)">&#8942;&#8942;</button>
       <input type="checkbox" name="selected" class="row-select" aria-label="Fill this passenger">
       <span class="row-index"></span>
       <input type="text" name="name" placeholder="Full name">
@@ -118,6 +120,7 @@
   <script src="../shared/constants.js"></script>
   <script src="../shared/settings-store.js"></script>
   <script src="../shared/passenger-selection.js"></script>
+  <script src="../shared/list-reorder.js"></script>
   <script src="../shared/ist-clock.js"></script>
   <script src="../shared/station-store.js"></script>
   <script src="station-picker.js"></script>

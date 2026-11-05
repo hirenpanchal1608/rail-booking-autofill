@@ -17,13 +17,37 @@ class PassengerPopup {
     const [settings, stationData] = await Promise.all([SettingsStore.load(), StationStore.load()]);
     this.stationsByCode = new Map(stationData.stations.map(station => [station.code, station]));
     this.renderRoute(settings.journey);
-    this.checkboxes = settings.passengers.map((passenger, index) => this.addItem(passenger, index));
+    this.renderPassengers(settings.passengers);
+    new ListReorder({
+      container: this.passengerList,
+      itemSelector: '.passenger-item',
+      handleSelector: '.drag-handle',
+      onReorder: items => this.saveOrder(items)
+    });
+  }
+
+  renderPassengers(passengers) {
+    this.passengerList.replaceChildren();
+    this.checkboxes = passengers.map((passenger, index) => this.addItem(passenger, index));
     this.emptyMessage.hidden = this.checkboxes.length > 0;
     this.refresh();
   }
 
+  async saveOrder(items) {
+    const focusedPosition = items.findIndex(item => item.contains(document.activeElement));
+    try {
+      const settings = await SettingsStore.reorderPassengers(items.map(item => Number(item.dataset.index)));
+      this.renderPassengers(settings.passengers);
+      this.passengerList.children[focusedPosition]?.querySelector('.drag-handle').focus();
+      this.statusMessage.textContent = 'Order saved';
+    } catch (error) {
+      this.statusMessage.textContent = error.message;
+    }
+  }
+
   addItem(passenger, index) {
     const item = this.itemTemplate.content.firstElementChild.cloneNode(true);
+    item.dataset.index = index;
     const checkbox = item.querySelector('[name="selected"]');
     checkbox.checked = passenger.selected;
     checkbox.addEventListener('change', () => this.onSelectionChange(index, checkbox.checked));

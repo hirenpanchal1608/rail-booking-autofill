@@ -27,6 +27,7 @@
   </main>
   <template id="passengerItemTemplate">
     <li class="passenger-item">
+      <button type="button" class="drag-handle" aria-label="Drag to reorder, or press Alt+Up/Down" title="Drag to reorder (Alt+↑/↓)">&#8942;&#8942;</button>
       <label>
         <input type="checkbox" name="selected">
         <span class="passenger-name"></span>
@@ -38,6 +39,7 @@
   <script src="../shared/settings-store.js"></script>
   <script src="../shared/station-store.js"></script>
   <script src="../shared/passenger-selection.js"></script>
+  <script src="../shared/list-reorder.js"></script>
   <script src="popup.js"></script>
 </body>
 </html>

@@ -48,7 +48,7 @@ h2 {
 
 .passenger-grid {
   display: grid;
-  grid-template-columns: 36px 28px 1fr 80px 140px 80px;
+  grid-template-columns: 24px 36px 28px 1fr 80px 140px 80px;
   align-items: center;
   gap: 8px;
   margin-bottom: 8px;
@@ -63,6 +63,31 @@ h2 {
 .row-index {
   color: #687085;
   font-weight: 700;
+}
+
+.drag-handle {
+  width: 24px;
+  padding: 6px 0;
+  border: 0;
+  background: none;
+  color: #9aa1ad;
+  font-size: 16px;
+  letter-spacing: -4px;
+  cursor: grab;
+  touch-action: none;
+}
+
+.drag-handle:hover,
+.drag-handle:focus-visible {
+  color: #213d77;
+}
+
+.passenger-row.is-dragging {
+  opacity: 0.6;
+}
+
+.passenger-row.is-dragging .drag-handle {
+  cursor: grabbing;
 }
 
 .row-select {
@@ -233,6 +258,10 @@ select {
 
 .status--success {
   color: #1e7e34;
+}
+
+.status--info {
+  color: #213d77;
 }
 
 .status--error {

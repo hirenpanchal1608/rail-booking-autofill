@@ -23,6 +23,18 @@ class SettingsStore {
     });
   }
 
+  static reorderPassengers(order) {
+    return SettingsStore.enqueue(async () => {
+      const settings = await SettingsStore.load();
+      if (order.length !== settings.passengers.length) {
+        throw new Error('Passenger list changed while reordering. Please reopen and try again.');
+      }
+      settings.passengers = order.map(index => settings.passengers[index]);
+      await SettingsStore.write(settings);
+      return settings;
+    });
+  }
+
   static swapJourneyStations() {
     return SettingsStore.enqueue(async () => {
       const settings = await SettingsStore.load();
