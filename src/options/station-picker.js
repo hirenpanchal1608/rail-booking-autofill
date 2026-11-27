@@ -5,11 +5,10 @@ class StationPicker {
     this.input = input;
     this.list = list;
     this.optionTemplate = optionTemplate;
-    this.stations = stations;
-    this.stationsByCode = new Map(stations.map(station => [station.code, station]));
     this.matches = [];
     this.activeIndex = -1;
     this.selectedCode = '';
+    this.setStations(stations);
     this.input.addEventListener('input', () => {
       this.selectedCode = '';
       this.refreshMatches();
@@ -17,6 +16,15 @@ class StationPicker {
     this.input.addEventListener('focus', () => this.refreshMatches());
     this.input.addEventListener('keydown', event => this.onKeydown(event));
     this.input.addEventListener('blur', () => this.close());
+  }
+
+  setStations(stations) {
+    this.stations = stations;
+    this.stationsByCode = new Map(stations.map(station => [station.code, station]));
+    const code = this.code();
+    if (code) {
+      this.setCode(code);
+    }
   }
 
   setCode(code) {

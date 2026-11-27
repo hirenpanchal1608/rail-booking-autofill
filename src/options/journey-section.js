@@ -9,6 +9,9 @@ class JourneySection {
     };
     this.dateField = document.getElementById('dateField');
     this.stationListStatus = document.getElementById('stationListStatus');
+    this.stationListNotice = document.getElementById('stationListNotice');
+    this.stationListNoticeText = document.getElementById('stationListNoticeText');
+    this.loadStationsButton = document.getElementById('loadStationsButton');
   }
 
   init(journey, stationData) {
@@ -27,12 +30,31 @@ class JourneySection {
     this.fields.dateMode.addEventListener('change', () => this.refreshDateField());
     this.refreshDateField();
     this.showStationListStatus(stationData);
+    this.loadStationsButton.addEventListener('click', () => this.loadStations());
+    chrome.storage.onChanged.addListener((changes, area) => {
+      if (area === 'local' && changes[AUTOFILL_CONFIG.STATIONS.STORAGE_KEY]) {
+        this.onStationsUpdated();
+      }
+    });
+  }
+
+  async loadStations() {
+    await chrome.tabs.create({ url: AUTOFILL_CONFIG.IRCTC_ORIGIN });
+    this.stationListNoticeText.textContent = 'Waiting for IRCTC… Keep the IRCTC tab open until its home page loads. Station suggestions will appear here automatically.';
+  }
+
+  async onStationsUpdated() {
+    const stationData = await StationStore.load();
+    Object.values(this.pickers).forEach(picker => picker.setStations(stationData.stations));
+    this.showStationListStatus(stationData);
   }
 
   showStationListStatus({ stations, updatedAt }) {
-    this.stationListStatus.textContent = stations.length
-      ? `Station list copied from IRCTC: ${stations.length.toLocaleString()} stations (updated ${new Date(updatedAt).toLocaleDateString()}).`
-      : 'Station names are not loaded yet. Open irctc.co.in once, then reopen this page. Until then, type the station code (e.g. PUNE, ADI).';
+    const loaded = stations.length > 0;
+    this.stationListStatus.hidden = !loaded;
+    this.stationListNotice.hidden = loaded;
+    this.stationListStatus.textContent = loaded ? `Station list copied from IRCTC: ${stations.length.toLocaleString()} stations (updated ${new Date(updatedAt).toLocaleDateString()}).` : '';
+    this.stationListNoticeText.textContent = 'Station names are not loaded yet. Load them once from IRCTC to pick stations by name. Until then, type the station code (e.g. PUNE, ADI).';
   }
 
   refreshDateField() {

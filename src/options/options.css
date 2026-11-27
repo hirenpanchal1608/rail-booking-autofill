@@ -139,6 +139,30 @@ select {
   max-width: none;
 }
 
+.notice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+  padding: 10px 12px;
+  background: #fff8e6;
+  border: 1px solid #f0d48a;
+  border-radius: 6px;
+}
+
+.notice[hidden] {
+  display: none;
+}
+
+.notice p {
+  margin: 0;
+}
+
+.notice .btn {
+  flex-shrink: 0;
+}
+
 .toggle-field {
   display: flex;
   align-items: center;
