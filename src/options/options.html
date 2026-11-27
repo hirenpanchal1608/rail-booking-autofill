@@ -12,6 +12,13 @@
     <p class="hint">Ticked passengers are added automatically when the IRCTC passenger details page opens. You can also tick them from the extension icon. Data is stored only in this browser.</p>
     <form id="settingsForm" novalidate>
       <section class="card">
+        <label class="toggle-field">
+          <input type="checkbox" id="autofillEnabled">
+          <span>Auto-fill on IRCTC</span>
+        </label>
+        <p class="hint">When off, the extension does nothing on IRCTC pages until you click "Fill now" in the extension popup or press Alt+Shift+P.</p>
+      </section>
+      <section class="card">
         <h2>Journey search</h2>
         <p class="hint">Filled on the IRCTC train search page. You still click "Search Trains" yourself.</p>
         <p id="stationListStatus" class="hint"></p>

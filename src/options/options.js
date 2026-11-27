@@ -7,6 +7,7 @@ class OptionsPage {
     this.emptyMessage = document.getElementById('emptyMessage');
     this.selectionSummary = document.getElementById('selectionSummary');
     this.mobileInput = document.getElementById('mobileNumber');
+    this.autofillInput = document.getElementById('autofillEnabled');
     this.statusMessage = document.getElementById('statusMessage');
     this.bookingSelects = {
       paymentType: { element: document.getElementById('paymentType'), choices: AUTOFILL_CONFIG.PAYMENT_TYPES },
@@ -22,6 +23,7 @@ class OptionsPage {
     const settings = await SettingsStore.load();
     settings.passengers.forEach((passenger, index) => this.addRow(passenger, index));
     this.mobileInput.value = settings.mobileNumber;
+    this.autofillInput.checked = settings.autofillEnabled;
     this.journeySection.init(settings.journey, await StationStore.load());
     Object.entries(this.bookingSelects).forEach(([key, { element }]) => element.value = settings[key]);
     this.addButton.addEventListener('click', () => this.addRow());
@@ -127,7 +129,7 @@ class OptionsPage {
       this.showStatus(`Fix highlighted fields: pick From/To stations from the list (different stations), future date, name ${NAME_LENGTH.min}-${NAME_LENGTH.max} letters, age ${AGE.min}-${AGE.max}, gender required, valid 10 digit mobile.`, 'error');
       return;
     }
-    await SettingsStore.save({ passengers, mobileNumber, journey, ...this.readBookingOptions() });
+    await SettingsStore.save({ autofillEnabled: this.autofillInput.checked, passengers, mobileNumber, journey, ...this.readBookingOptions() });
     rows.forEach((row, index) => this.setSavedIndex(row, index));
     this.showStatus('Settings saved.', 'success');
   }

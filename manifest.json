@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Rail Booking Autofill",
-  "version": "1.6.0",
+  "version": "1.7.0",
   "description": "Fills your saved passengers, journey search and booking preferences on the IRCTC website. Not affiliated with IRCTC.",
   "icons": {
     "16": "assets/icons/icon-16.png",
@@ -56,6 +56,7 @@
         "src/content/booking-page-autofill.js",
         "src/content/journey-search-autofill.js",
         "src/content/station-list-sync.js",
+        "src/content/autofill-switch.js",
         "src/content/main.js"
       ],
       "css": [

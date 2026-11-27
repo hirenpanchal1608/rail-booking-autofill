@@ -5,8 +5,17 @@ class PageWatcher {
   }
 
   start() {
-    new MutationObserver(() => this.check()).observe(document.body, { childList: true, subtree: true });
+    if (this.observer) {
+      return;
+    }
+    this.observer = new MutationObserver(() => this.check());
+    this.observer.observe(document.body, { childList: true, subtree: true });
     this.check();
+  }
+
+  stop() {
+    this.observer?.disconnect();
+    this.observer = null;
   }
 
   check() {
@@ -26,8 +35,12 @@ class PageAutofill {
     this.running = false;
   }
 
+  isOnPage() {
+    return !!document.querySelector(this.pageSelector);
+  }
+
   async run() {
-    if (this.running || !document.querySelector(this.pageSelector)) {
+    if (this.running || !this.isOnPage()) {
       return;
     }
     this.running = true;
@@ -69,7 +82,7 @@ class JourneyPageAutofill extends PageAutofill {
   }
 
   async fill(settings) {
-    if (!SettingsStore.hasJourney(settings)) {
+    if (!SettingsStore.hasJourney(settings.journey)) {
       return null;
     }
     await new JourneySearchAutofill(settings.journey).run();
@@ -93,14 +106,16 @@ class CaptchaFocus {
 }
 
 const pageAutofills = [new PassengerPageAutofill(), new JourneyPageAutofill()];
-new PageWatcher({
+const pageWatcher = new PageWatcher({
   ...Object.fromEntries(pageAutofills.map(autofill => [autofill.pageSelector, () => autofill.run()])),
   [CaptchaFocus.PAGE_SELECTOR]: () => CaptchaFocus.run()
-}).start();
-new TatkalCountdown().start();
+});
+new AutofillSwitch([pageWatcher, new TatkalCountdown()]).start();
 StationListSync.run();
-chrome.runtime.onMessage.addListener(message => {
+chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (message === AUTOFILL_CONFIG.REFILL_MESSAGE) {
-    pageAutofills.forEach(autofill => autofill.run());
+    const pageFills = pageAutofills.filter(autofill => autofill.isOnPage());
+    pageFills.forEach(autofill => autofill.run());
+    sendResponse(pageFills.length > 0);
   }
 });

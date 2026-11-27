@@ -7,6 +7,7 @@ class PassengerPopup {
     this.statusMessage = document.getElementById('statusMessage');
     this.routeSection = document.getElementById('routeSection');
     this.routeText = document.getElementById('routeText');
+    this.autofillEnabled = document.getElementById('autofillEnabled');
     this.checkboxes = [];
     this.stationsByCode = new Map();
   }
@@ -14,8 +15,11 @@ class PassengerPopup {
   async init() {
     document.getElementById('openSettingsButton').addEventListener('click', () => chrome.runtime.openOptionsPage());
     document.getElementById('swapRouteButton').addEventListener('click', () => this.swapRoute());
+    this.autofillEnabled.addEventListener('change', () => this.toggleAutofill());
+    document.getElementById('fillNowButton').addEventListener('click', () => this.fillNow());
     const [settings, stationData] = await Promise.all([SettingsStore.load(), StationStore.load()]);
     this.stationsByCode = new Map(stationData.stations.map(station => [station.code, station]));
+    this.autofillEnabled.checked = settings.autofillEnabled;
     this.renderRoute(settings.journey);
     this.renderPassengers(settings.passengers);
     new ListReorder({
@@ -63,8 +67,9 @@ class PassengerPopup {
     this.statusMessage.textContent = 'Saved';
   }
 
-  renderRoute({ fromCode, toCode }) {
-    this.routeSection.hidden = !fromCode && !toCode;
+  renderRoute(journey) {
+    const { fromCode, toCode } = journey;
+    this.routeSection.hidden = !SettingsStore.hasJourney(journey);
     this.routeText.textContent = `${this.stationName(fromCode)} → ${this.stationName(toCode)}`;
   }
 
@@ -74,8 +79,27 @@ class PassengerPopup {
   }
 
   async swapRoute() {
-    this.renderRoute(await SettingsStore.swapJourneyStations());
+    this.renderRoute((await SettingsStore.swapJourneyStations()).journey);
     this.statusMessage.textContent = 'Route swapped';
+  }
+
+  async toggleAutofill() {
+    await SettingsStore.setAutofillEnabled(this.autofillEnabled.checked);
+    this.statusMessage.textContent = this.autofillEnabled.checked ? 'Auto-fill is on' : 'Auto-fill is off. Use Fill now when needed.';
+  }
+
+  async fillNow() {
+    const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+    if (!tab?.url?.startsWith(AUTOFILL_CONFIG.IRCTC_ORIGIN)) {
+      this.statusMessage.textContent = 'Open the IRCTC website in this tab first.';
+      return;
+    }
+    try {
+      const filled = await chrome.tabs.sendMessage(tab.id, AUTOFILL_CONFIG.REFILL_MESSAGE);
+      this.statusMessage.textContent = filled ? 'Filling the IRCTC page…' : 'Open the train search or passenger details page first.';
+    } catch {
+      this.statusMessage.textContent = 'Refresh the IRCTC page and try again.';
+    }
   }
 
   refresh() {

@@ -9,9 +9,18 @@ class TatkalCountdown {
   }
 
   start() {
+    if (this.timer) {
+      return;
+    }
     document.body.appendChild(this.widget);
     this.render();
-    setInterval(() => this.render(), TatkalCountdown.TICK_MS);
+    this.timer = setInterval(() => this.render(), TatkalCountdown.TICK_MS);
+  }
+
+  stop() {
+    clearInterval(this.timer);
+    this.timer = null;
+    this.widget.remove();
   }
 
   render() {

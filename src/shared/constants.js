@@ -2,6 +2,7 @@ const AUTOFILL_CONFIG = Object.freeze({
   APP_NAME: 'Rail Booking Autofill',
   STORAGE_KEY: 'irctcAutofillSettings',
   REFILL_MESSAGE: 'irctcAutofill:refill',
+  IRCTC_ORIGIN: 'https://www.irctc.co.in/',
   MAX_SAVED_PASSENGERS: 12,
   MAX_SELECTED_PASSENGERS: 6,
   NAME_LENGTH: Object.freeze({ min: 3, max: 16 }),
@@ -57,6 +58,7 @@ const AUTOFILL_CONFIG = Object.freeze({
     ])
   }),
   DEFAULT_SETTINGS: Object.freeze({
+    autofillEnabled: true,
     passengers: [],
     mobileNumber: '',
     paymentType: '',

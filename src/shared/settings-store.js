@@ -24,24 +24,31 @@ class SettingsStore {
   }
 
   static reorderPassengers(order) {
-    return SettingsStore.enqueue(async () => {
-      const settings = await SettingsStore.load();
+    return SettingsStore.update(settings => {
       if (order.length !== settings.passengers.length) {
         throw new Error('Passenger list changed while reordering. Please reopen and try again.');
       }
       settings.passengers = order.map(index => settings.passengers[index]);
-      await SettingsStore.write(settings);
-      return settings;
     });
   }
 
   static swapJourneyStations() {
-    return SettingsStore.enqueue(async () => {
-      const settings = await SettingsStore.load();
+    return SettingsStore.update(settings => {
       const { fromCode, toCode } = settings.journey;
       settings.journey = { ...settings.journey, fromCode: toCode, toCode: fromCode };
+    });
+  }
+
+  static setAutofillEnabled(enabled) {
+    return SettingsStore.update(settings => settings.autofillEnabled = enabled);
+  }
+
+  static update(mutate) {
+    return SettingsStore.enqueue(async () => {
+      const settings = await SettingsStore.load();
+      mutate(settings);
       await SettingsStore.write(settings);
-      return settings.journey;
+      return settings;
     });
   }
 
@@ -58,8 +65,8 @@ class SettingsStore {
     return settings.passengers.filter(passenger => passenger.selected);
   }
 
-  static hasJourney(settings) {
-    return !!(settings.journey.fromCode || settings.journey.toCode || settings.journey.quota || settings.journey.concession);
+  static hasJourney({ fromCode, toCode, quota, concession }) {
+    return !!(fromCode || toCode || quota || concession);
   }
 
   static genderLabel(value) {
