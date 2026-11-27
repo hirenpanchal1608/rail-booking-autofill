@@ -1,5 +1,6 @@
 class PassengerDialog {
   static SELECTORS = Object.freeze({
+    passengerList: 'app-passenger-list',
     newPassengerButton: 'app-passenger-input button.btn-new-passenger',
     dialog: '.add-passenger-dialog',
     nameInput: 'p-autocomplete[formcontrolname="passengerName"] input, input[formcontrolname="passengerName"]',
@@ -8,6 +9,11 @@ class PassengerDialog {
     dropdownItem: '.ap-dropdown-panel li.ui-dropdown-item, .ap-dropdown-panel li.p-dropdown-item',
     addButton: 'button.ap-add-btn'
   });
+
+  isAdded(passenger) {
+    const listText = document.querySelector(PassengerDialog.SELECTORS.passengerList)?.textContent ?? '';
+    return listText.toLowerCase().includes(passenger.name.toLowerCase());
+  }
 
   async addPassenger(passenger) {
     const dialog = await this.open();

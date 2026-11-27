@@ -1,7 +1,7 @@
 class PageWatcher {
   constructor(handlers) {
     this.handlers = handlers;
-    this.processedPages = new WeakSet();
+    this.processedElements = new WeakSet();
   }
 
   start() {
@@ -20,11 +20,12 @@ class PageWatcher {
 
   check() {
     Object.entries(this.handlers).forEach(([selector, handler]) => {
-      const page = document.querySelector(selector);
-      if (page && !this.processedPages.has(page)) {
-        this.processedPages.add(page);
-        handler();
-      }
+      document.querySelectorAll(selector).forEach(element => {
+        if (!this.processedElements.has(element)) {
+          this.processedElements.add(element);
+          handler(element);
+        }
+      });
     });
   }
 }
@@ -71,7 +72,7 @@ class PassengerPageAutofill extends PageAutofill {
     if (!SettingsStore.selectedPassengers(settings).length && !settings.mobileNumber) {
       return { text: 'no passengers selected. Tick them from the extension icon.', type: 'info' };
     }
-    const added = await new BookingPageAutofill(settings).run();
+    const added = await (await BookingPageAutofill.forPage(settings)).run();
     return { text: `added ${added} passenger(s). Please review before continuing.`, type: 'success' };
   }
 }
@@ -85,7 +86,7 @@ class JourneyPageAutofill extends PageAutofill {
     if (!SettingsStore.hasJourney(settings.journey)) {
       return null;
     }
-    await new JourneySearchAutofill(settings.journey).run();
+    await JourneySearchAutofill.forPage(settings.journey).run();
     return { text: 'journey filled. Check it and click Search Trains.', type: 'success' };
   }
 }
@@ -105,10 +106,23 @@ class CaptchaFocus {
   }
 }
 
+class LanguageChoice {
+  static DIALOG_SELECTOR = '.ui-dialog';
+
+  static run(dialog) {
+    const { PROMPT_TEXT, CHOICE } = AUTOFILL_CONFIG.LANGUAGE;
+    if (!dialog.textContent.includes(PROMPT_TEXT)) {
+      return;
+    }
+    [...dialog.querySelectorAll('button')].find(button => button.textContent.trim() === CHOICE)?.click();
+  }
+}
+
 const pageAutofills = [new PassengerPageAutofill(), new JourneyPageAutofill()];
 const pageWatcher = new PageWatcher({
   ...Object.fromEntries(pageAutofills.map(autofill => [autofill.pageSelector, () => autofill.run()])),
-  [CaptchaFocus.PAGE_SELECTOR]: () => CaptchaFocus.run()
+  [CaptchaFocus.PAGE_SELECTOR]: () => CaptchaFocus.run(),
+  [LanguageChoice.DIALOG_SELECTOR]: dialog => LanguageChoice.run(dialog)
 });
 new AutofillSwitch([pageWatcher, new TatkalCountdown()]).start();
 StationListSync.run();

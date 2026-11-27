@@ -42,13 +42,14 @@ const AUTOFILL_CONFIG = Object.freeze({
     Object.freeze({ value: 'TQ', label: 'Tatkal', pageLabels: ['TATKAL'] }),
     Object.freeze({ value: 'PT', label: 'Premium Tatkal', pageLabels: ['PREMIUM TATKAL'] }),
     Object.freeze({ value: 'LD', label: 'Ladies', pageLabels: ['LADIES'] }),
-    Object.freeze({ value: 'SS', label: 'Lower Berth / Sr. Citizen', pageLabels: ['LOWER BERTH/SR. CITIZEN', 'SENIOR CITIZEN'] }),
+    Object.freeze({ value: 'SS', label: 'Lower Berth / Sr. Citizen', pageLabels: ['LOWER BERTH/SR. CITIZEN', 'LOWER BERTH/SR.CITIZEN', 'SENIOR CITIZEN'] }),
     Object.freeze({ value: 'HP', label: 'Divyaang', pageLabels: ['DIVYAANG', 'DIVYANGJAN', 'PERSON WITH DISABILITY'] })
   ]),
   CONCESSIONS: Object.freeze([
     Object.freeze({ value: '', label: 'Leave as IRCTC default', pageLabels: [] }),
     Object.freeze({ value: 'NONE', label: 'None', pageLabels: ['NONE'] })
   ]),
+  LANGUAGE: Object.freeze({ PROMPT_TEXT: 'Please select your preferred language', CHOICE: 'English' }),
   TATKAL: Object.freeze({
     SHOW_FROM_MINUTES: 9 * 60,
     HIDE_AFTER_MINUTES: 11 * 60 + 10,

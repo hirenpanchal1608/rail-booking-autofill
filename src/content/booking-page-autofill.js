@@ -1,21 +1,22 @@
 class BookingPageAutofill {
-  static SELECTORS = Object.freeze({
-    passengerList: 'app-passenger-list',
-    mobileInput: 'input#additionalMobileNumber',
-    preferencesHeader: 'app-booking-preferences .section-header[aria-controls="bookingPreferencesBody"]',
-    bookOnlyIfConfirmed: 'p-checkbox[formcontrolname="bookOnlyIfCnf"]',
-    travelInsurance: 'p-checkbox[formcontrolname="travelInsuranceOpted"]',
-    autoUpgradation: 'p-checkbox[formcontrolname="autoUpgradationSelected"]',
+  static COMMON_SELECTORS = Object.freeze({
     paymentRadio: 'p-radiobutton[formcontrolname="paymentType"]',
-    checkboxBox: '.ui-chkbox-box, .p-checkbox-box',
     radioBox: '.ui-radiobutton-box, .p-radiobutton-box',
     nativeInput: 'input'
   });
-  static PREFERENCE_TIMEOUT_MS = 5000;
 
-  constructor(settings) {
+  static async forPage(settings) {
+    const Page = await DomUtils.waitUntil(() => [EticketBookingPageAutofill, NgetBookingPageAutofill].find(page => document.querySelector(page.PAGE_MARKER)));
+    if (!Page) {
+      throw new Error('This IRCTC passenger page layout is not supported yet.');
+    }
+    return new Page(settings);
+  }
+
+  constructor(settings, passengerForm) {
     this.settings = settings;
-    this.passengerDialog = new PassengerDialog();
+    this.passengerForm = passengerForm;
+    this.selectors = { ...BookingPageAutofill.COMMON_SELECTORS, ...this.constructor.SELECTORS };
   }
 
   async run() {
@@ -27,20 +28,15 @@ class BookingPageAutofill {
   }
 
   async addMissingPassengers() {
-    const missing = SettingsStore.selectedPassengers(this.settings).filter(passenger => !this.isAlreadyAdded(passenger));
+    const missing = SettingsStore.selectedPassengers(this.settings).filter(passenger => !this.passengerForm.isAdded(passenger));
     for (const passenger of missing) {
-      await this.passengerDialog.addPassenger(passenger);
+      await this.passengerForm.addPassenger(passenger);
     }
     return missing.length;
   }
 
-  isAlreadyAdded(passenger) {
-    const listText = document.querySelector(BookingPageAutofill.SELECTORS.passengerList)?.textContent ?? '';
-    return listText.toLowerCase().includes(passenger.name.toLowerCase());
-  }
-
   fillMobileNumber() {
-    const input = DomUtils.findVisible(BookingPageAutofill.SELECTORS.mobileInput);
+    const input = DomUtils.findVisible(this.selectors.mobileInput);
     if (this.settings.mobileNumber && input) {
       DomUtils.setInputValue(input, this.settings.mobileNumber);
     }
@@ -50,40 +46,99 @@ class BookingPageAutofill {
     if (!this.settings.paymentType) {
       return;
     }
-    const radio = [...document.querySelectorAll(BookingPageAutofill.SELECTORS.paymentRadio)]
-      .find(element => element.querySelector(BookingPageAutofill.SELECTORS.nativeInput)?.value === this.settings.paymentType);
+    const radio = [...document.querySelectorAll(this.selectors.paymentRadio)]
+      .find(element => element.querySelector(this.selectors.nativeInput)?.value === this.settings.paymentType);
     if (!radio) {
       throw new Error('Selected payment option is not available for this booking.');
     }
-    radio.querySelector(BookingPageAutofill.SELECTORS.radioBox).click();
+    radio.querySelector(this.selectors.radioBox).click();
   }
 
   async applyPreferences() {
-    const header = DomUtils.findVisible(BookingPageAutofill.SELECTORS.preferencesHeader);
-    if (header?.getAttribute('aria-expanded') === 'false') {
-      header.click();
-    }
-    const confirmed = await DomUtils.waitUntil(() => DomUtils.findVisible(BookingPageAutofill.SELECTORS.bookOnlyIfConfirmed),
-      BookingPageAutofill.PREFERENCE_TIMEOUT_MS);
-    if (!confirmed) {
-      throw new Error('"Book only if confirm berths are allotted" option is not available for this booking.');
-    }
-    this.setCheckbox(confirmed, true);
-    this.applyOptionalCheckbox(BookingPageAutofill.SELECTORS.travelInsurance, this.settings.travelInsurance);
-    this.applyOptionalCheckbox(BookingPageAutofill.SELECTORS.autoUpgradation, this.settings.autoUpgradation);
+    throw new Error(`${this.constructor.name} must implement applyPreferences()`);
   }
 
   applyOptionalCheckbox(selector, choice) {
-    const checkbox = DomUtils.findVisible(selector);
+    const checkbox = this.findCheckbox(selector);
     if (choice && checkbox) {
       this.setCheckbox(checkbox, choice === 'yes');
     }
   }
 
+  findCheckbox(selector) {
+    return DomUtils.findVisible(selector);
+  }
+
+  setCheckbox() {
+    throw new Error(`${this.constructor.name} must implement setCheckbox(checkbox, checked)`);
+  }
+}
+
+class EticketBookingPageAutofill extends BookingPageAutofill {
+  static PAGE_MARKER = 'app-passenger-input button.btn-new-passenger';
+  static SELECTORS = Object.freeze({
+    mobileInput: 'input#additionalMobileNumber',
+    preferencesHeader: 'app-booking-preferences .section-header[aria-controls="bookingPreferencesBody"]',
+    bookOnlyIfConfirmed: 'p-checkbox[formcontrolname="bookOnlyIfCnf"]',
+    travelInsurance: 'p-checkbox[formcontrolname="travelInsuranceOpted"]',
+    autoUpgradation: 'p-checkbox[formcontrolname="autoUpgradationSelected"]',
+    checkboxBox: '.ui-chkbox-box, .p-checkbox-box'
+  });
+  static PREFERENCE_TIMEOUT_MS = 5000;
+
+  constructor(settings) {
+    super(settings, new PassengerDialog());
+  }
+
+  async applyPreferences() {
+    const header = DomUtils.findVisible(this.selectors.preferencesHeader);
+    if (header?.getAttribute('aria-expanded') === 'false') {
+      header.click();
+    }
+    const confirmed = await DomUtils.waitUntil(() => DomUtils.findVisible(this.selectors.bookOnlyIfConfirmed),
+      EticketBookingPageAutofill.PREFERENCE_TIMEOUT_MS);
+    if (!confirmed) {
+      throw new Error('"Book only if confirm berths are allotted" option is not available for this booking.');
+    }
+    this.setCheckbox(confirmed, true);
+    this.applyOptionalCheckbox(this.selectors.travelInsurance, this.settings.travelInsurance);
+    this.applyOptionalCheckbox(this.selectors.autoUpgradation, this.settings.autoUpgradation);
+  }
+
   setCheckbox(checkbox, checked) {
-    const input = checkbox.querySelector(BookingPageAutofill.SELECTORS.nativeInput);
+    const input = checkbox.querySelector(this.selectors.nativeInput);
     if (input && !input.disabled && input.checked !== checked) {
-      checkbox.querySelector(BookingPageAutofill.SELECTORS.checkboxBox).click();
+      checkbox.querySelector(this.selectors.checkboxBox).click();
+    }
+  }
+}
+
+class NgetBookingPageAutofill extends BookingPageAutofill {
+  static PAGE_MARKER = 'app-passenger-input app-passenger';
+  static SELECTORS = Object.freeze({
+    mobileInput: 'input#mobileNumber',
+    bookOnlyIfConfirmed: 'input[type="checkbox"][formcontrolname="bookOnlyIfCnf"]',
+    travelInsurance: 'input[type="checkbox"][formcontrolname="travelInsuranceOpted"]',
+    autoUpgradation: 'input[type="checkbox"][formcontrolname="autoUpgradationSelected"]'
+  });
+
+  constructor(settings) {
+    super(settings, new PassengerRows());
+  }
+
+  async applyPreferences() {
+    this.applyOptionalCheckbox(this.selectors.bookOnlyIfConfirmed, 'yes');
+    this.applyOptionalCheckbox(this.selectors.travelInsurance, this.settings.travelInsurance);
+    this.applyOptionalCheckbox(this.selectors.autoUpgradation, this.settings.autoUpgradation);
+  }
+
+  findCheckbox(selector) {
+    return document.querySelector(selector);
+  }
+
+  setCheckbox(input, checked) {
+    if (!input.disabled && input.checked !== checked) {
+      input.click();
     }
   }
 }
