@@ -43,7 +43,8 @@ class JourneySearchAutofill {
   }
 
   async selectStation(fieldSelector, inputSelector, code) {
-    (await DomUtils.waitForVisible(fieldSelector)).click();
+    const field = await DomUtils.waitForVisible(fieldSelector);
+    field.click();
     DomUtils.setInputValue(await DomUtils.waitForVisible(inputSelector), code);
     const option = await DomUtils.waitUntil(() => [...document.querySelectorAll(this.selectors.stationOption)]
       .find(item => DomUtils.isVisible(item) && this.stationCode(item) === code));
@@ -51,6 +52,7 @@ class JourneySearchAutofill {
       throw new Error(`Station code "${code}" not found in IRCTC suggestions.`);
     }
     option.click();
+    FieldHighlight.show(field);
   }
 
   stationCode() {
@@ -62,7 +64,8 @@ class JourneySearchAutofill {
       throw new Error(`Saved journey date ${isoDate} has already passed. Update it in the extension settings.`);
     }
     const [year, month, day] = isoDate.split('-').map(Number);
-    (await DomUtils.waitForVisible(this.selectors.dateField)).click();
+    const field = await DomUtils.waitForVisible(this.selectors.dateField);
+    field.click();
     const panel = await DomUtils.waitForVisible(this.selectors.calendarPanel);
     await this.showMonth(panel, year, month - 1);
     const dayLink = [...panel.querySelectorAll(this.selectors.calendarDay)].find(link => link.textContent.trim() === String(day));
@@ -70,6 +73,7 @@ class JourneySearchAutofill {
       throw new Error(`Date ${isoDate} is not open for booking on IRCTC.`);
     }
     dayLink.click();
+    FieldHighlight.show(field);
   }
 
   async showMonth(panel, year, monthIndex) {
@@ -98,13 +102,15 @@ class JourneySearchAutofill {
     if (!choice?.pageLabels.length) {
       return;
     }
-    (await DomUtils.waitForVisible(fieldSelector)).click();
+    const field = await DomUtils.waitForVisible(fieldSelector);
+    field.click();
     const option = await DomUtils.waitUntil(() => [...document.querySelectorAll(this.selectors.listOption)]
       .find(item => DomUtils.isVisible(item) && choice.pageLabels.includes(this.optionLabel(item))));
     if (!option) {
       throw new Error(`${fieldName} "${choice.label}" is not available on IRCTC.`);
     }
     option.click();
+    FieldHighlight.show(field);
   }
 
   optionLabel(option) {

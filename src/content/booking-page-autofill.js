@@ -39,6 +39,7 @@ class BookingPageAutofill {
     const input = DomUtils.findVisible(this.selectors.mobileInput);
     if (this.settings.mobileNumber && input) {
       DomUtils.setInputValue(input, this.settings.mobileNumber);
+      FieldHighlight.show(input);
     }
   }
 
@@ -52,6 +53,7 @@ class BookingPageAutofill {
       throw new Error('Selected payment option is not available for this booking.');
     }
     radio.querySelector(this.selectors.radioBox).click();
+    FieldHighlight.show(radio.closest('label') ?? radio);
   }
 
   async applyPreferences() {
@@ -62,11 +64,16 @@ class BookingPageAutofill {
     const checkbox = this.findCheckbox(selector);
     if (choice && checkbox) {
       this.setCheckbox(checkbox, choice === 'yes');
+      FieldHighlight.show(this.highlightTarget(checkbox));
     }
   }
 
   findCheckbox(selector) {
     return DomUtils.findVisible(selector);
+  }
+
+  highlightTarget(checkbox) {
+    return checkbox;
   }
 
   setCheckbox() {
@@ -101,6 +108,7 @@ class EticketBookingPageAutofill extends BookingPageAutofill {
       throw new Error('"Book only if confirm berths are allotted" option is not available for this booking.');
     }
     this.setCheckbox(confirmed, true);
+    FieldHighlight.show(confirmed);
     this.applyOptionalCheckbox(this.selectors.travelInsurance, this.settings.travelInsurance);
     this.applyOptionalCheckbox(this.selectors.autoUpgradation, this.settings.autoUpgradation);
   }
@@ -134,6 +142,10 @@ class NgetBookingPageAutofill extends BookingPageAutofill {
 
   findCheckbox(selector) {
     return document.querySelector(selector);
+  }
+
+  highlightTarget(input) {
+    return document.querySelector(`label[for="${input.id}"]`) ?? input;
   }
 
   setCheckbox(input, checked) {

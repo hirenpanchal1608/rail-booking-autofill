@@ -44,3 +44,18 @@
 .irctc-autofill-countdown__line--open {
   color: #8ff0a4;
 }
+
+.irctc-autofill-filled {
+  animation: irctc-autofill-filled-glow 3s ease-out;
+}
+
+@keyframes irctc-autofill-filled-glow {
+  0%,
+  60% {
+    background-color: #e6f7ea;
+    box-shadow: 0 0 0 3px #28a745;
+  }
+  100% {
+    box-shadow: 0 0 0 3px rgba(40, 167, 69, 0);
+  }
+}

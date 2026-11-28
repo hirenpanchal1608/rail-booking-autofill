@@ -22,9 +22,13 @@ class PassengerRows {
 
   async addPassenger(passenger) {
     const row = this.rows().find(item => !this.nameOf(item)) ?? await this.addRow();
-    DomUtils.setInputValue(row.querySelector(PassengerRows.SELECTORS.nameInput), passenger.name);
-    DomUtils.setInputValue(row.querySelector(PassengerRows.SELECTORS.ageInput), passenger.age);
-    DomUtils.setSelectValue(row.querySelector(PassengerRows.SELECTORS.genderSelect), passenger.gender);
+    const nameInput = row.querySelector(PassengerRows.SELECTORS.nameInput);
+    const ageInput = row.querySelector(PassengerRows.SELECTORS.ageInput);
+    const genderSelect = row.querySelector(PassengerRows.SELECTORS.genderSelect);
+    DomUtils.setInputValue(nameInput, passenger.name);
+    DomUtils.setInputValue(ageInput, passenger.age);
+    DomUtils.setSelectValue(genderSelect, passenger.gender);
+    [nameInput, ageInput, genderSelect].forEach(field => FieldHighlight.show(field));
   }
 
   async addRow() {

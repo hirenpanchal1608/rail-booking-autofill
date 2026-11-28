@@ -22,6 +22,7 @@ class PassengerDialog {
     await this.selectGender(dialog, passenger.gender);
     (await DomUtils.waitForVisible(PassengerDialog.SELECTORS.addButton, dialog)).click();
     await this.waitUntilClosed(dialog, passenger.name);
+    FieldHighlight.show(document.querySelector(PassengerDialog.SELECTORS.passengerList));
   }
 
   async open() {
