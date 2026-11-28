@@ -3,23 +3,40 @@
 <head>
   <meta charset="UTF-8">
   <title>Rail Booking Autofill</title>
+  <link rel="stylesheet" href="../shared/theme.css">
   <link rel="stylesheet" href="popup.css">
 </head>
 <body>
-  <main class="popup">
-    <section class="autofill-bar">
-      <label class="autofill-toggle">
-        <input type="checkbox" id="autofillEnabled">
+  <header class="hero popup-hero">
+    <div class="popup-brand">
+      <img class="brand-logo" src="../../assets/icons/icon.svg" alt="">
+      <span>Rail Booking Autofill</span>
+    </div>
+    <div class="autofill-bar">
+      <label class="switch-field">
+        <input type="checkbox" id="autofillEnabled" class="switch">
         <span>Auto-fill on IRCTC</span>
       </label>
-      <button type="button" id="fillNowButton" class="fill-button">Fill now</button>
-    </section>
-    <section id="routeSection" class="route" hidden>
-      <div class="route-text">
-        <span class="route-label">Journey</span>
-        <span id="routeText"></span>
+      <button type="button" id="fillNowButton" class="btn btn-primary">Fill now</button>
+    </div>
+  </header>
+  <div class="track-strip"></div>
+  <main class="popup">
+    <section id="routeSection" class="ticket" hidden>
+      <div class="ticket-route">
+        <div id="routeFrom" class="ticket-stop">
+          <span class="ticket-label">From</span>
+          <strong class="ticket-code"></strong>
+          <span class="ticket-name"></span>
+        </div>
+        <button type="button" id="swapRouteButton" class="swap-button" aria-label="Swap From and To stations" title="Swap From and To">&#8644;</button>
+        <div id="routeTo" class="ticket-stop ticket-stop--to">
+          <span class="ticket-label">To</span>
+          <strong class="ticket-code"></strong>
+          <span class="ticket-name"></span>
+        </div>
       </div>
-      <button type="button" id="swapRouteButton" class="link-button" aria-label="Swap From and To stations">&#8644; Swap</button>
+      <p id="routeDetails" class="ticket-details"></p>
     </section>
     <header class="popup-header">
       <h1>Passengers to fill</h1>

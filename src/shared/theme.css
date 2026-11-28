@@ -1,0 +1,172 @@
+:root {
+  --navy: #1b2f5e;
+  --navy-dark: #12204a;
+  --indigo: #2c3f8f;
+  --saffron: #f39c12;
+  --saffron-dark: #d9840a;
+  --saffron-soft: #fff3e0;
+  --cream: #fbf8f2;
+  --ink: #20242c;
+  --muted: #687085;
+  --line: #e6dfd0;
+  --success: #1e7e34;
+  --danger: #c82333;
+  --radius: 12px;
+  --shadow: 0 4px 16px rgba(27, 47, 94, 0.08);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--cream) url("../../assets/art/track-pattern.svg");
+  color: var(--ink);
+  font-family: "Segoe UI", Roboto, Arial, sans-serif;
+}
+
+.hero {
+  background:
+    linear-gradient(90deg, rgba(18, 32, 74, 0.96) 0%, rgba(18, 32, 74, 0.75) 40%, rgba(18, 32, 74, 0) 75%),
+    url("../../assets/art/train-banner.svg") right bottom / auto 100% no-repeat,
+    linear-gradient(120deg, var(--navy-dark), var(--navy) 55%, var(--indigo));
+  color: #fff;
+}
+
+.brand-logo {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+}
+
+.track-strip {
+  height: 14px;
+  background: url("../../assets/art/track-strip.svg") repeat-x;
+}
+
+.switch-field {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.switch {
+  position: relative;
+  flex-shrink: 0;
+  width: 40px;
+  height: 22px;
+  margin: 0;
+  border-radius: 11px;
+  background: #c9d0db;
+  appearance: none;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.switch::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+  transition: transform 0.2s;
+}
+
+.switch:checked {
+  background: var(--saffron);
+}
+
+.switch:checked::after {
+  transform: translateX(18px);
+}
+
+.switch:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+.btn {
+  padding: 8px 14px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s, box-shadow 0.15s;
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  background: var(--saffron);
+  color: #fff;
+  box-shadow: 0 2px 6px rgba(243, 156, 18, 0.35);
+}
+
+.btn-primary:hover {
+  background: var(--saffron-dark);
+}
+
+.btn-secondary {
+  background: #fff;
+  border-color: var(--navy);
+  color: var(--navy);
+}
+
+.btn-secondary:hover {
+  background: #eef2fb;
+}
+
+.swap-button {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: var(--saffron);
+  color: #fff;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(243, 156, 18, 0.4);
+  transition: transform 0.2s;
+}
+
+.swap-button:hover {
+  transform: rotate(180deg);
+}
+
+.drag-handle {
+  border: 0;
+  background: none;
+  color: #a7a08f;
+  letter-spacing: -4px;
+  cursor: grab;
+  touch-action: none;
+}
+
+.drag-handle:hover,
+.drag-handle:focus-visible {
+  color: var(--navy);
+}
+
+.is-dragging {
+  opacity: 0.6;
+}
+
+.is-dragging .drag-handle {
+  cursor: grabbing;
+}

@@ -1,4 +1,6 @@
 class PassengerPopup {
+  static TOMORROW_LABEL = 'Tomorrow';
+
   constructor() {
     this.passengerList = document.getElementById('passengerList');
     this.itemTemplate = document.getElementById('passengerItemTemplate');
@@ -6,7 +8,9 @@ class PassengerPopup {
     this.selectionSummary = document.getElementById('selectionSummary');
     this.statusMessage = document.getElementById('statusMessage');
     this.routeSection = document.getElementById('routeSection');
-    this.routeText = document.getElementById('routeText');
+    this.routeFrom = document.getElementById('routeFrom');
+    this.routeTo = document.getElementById('routeTo');
+    this.routeDetails = document.getElementById('routeDetails');
     this.autofillEnabled = document.getElementById('autofillEnabled');
     this.checkboxes = [];
     this.stationsByCode = new Map();
@@ -68,14 +72,23 @@ class PassengerPopup {
   }
 
   renderRoute(journey) {
-    const { fromCode, toCode } = journey;
     this.routeSection.hidden = !SettingsStore.hasJourney(journey);
-    this.routeText.textContent = `${this.stationName(fromCode)} → ${this.stationName(toCode)}`;
+    this.renderStop(this.routeFrom, journey.fromCode);
+    this.renderStop(this.routeTo, journey.toCode);
+    this.routeDetails.textContent = this.journeyDetails(journey);
   }
 
-  stationName(code) {
-    const station = this.stationsByCode.get(code);
-    return station ? `${station.name} (${code})` : code || '?';
+  renderStop(stop, code) {
+    stop.querySelector('.ticket-code').textContent = code || '—';
+    stop.querySelector('.ticket-name').textContent = code ? this.stationsByCode.get(code)?.name ?? '' : 'Not set';
+  }
+
+  journeyDetails({ dateMode, date, quota }) {
+    const day = dateMode === 'specific' && date
+      ? new Date(`${date}T00:00:00`).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })
+      : PassengerPopup.TOMORROW_LABEL;
+    const quotaLabel = AUTOFILL_CONFIG.QUOTAS.find(item => item.value === quota && item.value)?.label;
+    return [day, quotaLabel].filter(Boolean).join(' · ');
   }
 
   async swapRoute() {

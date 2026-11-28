@@ -3,43 +3,58 @@
 <head>
   <meta charset="UTF-8">
   <title>Rail Booking Autofill – Settings</title>
+  <link rel="stylesheet" href="../shared/theme.css">
   <link rel="stylesheet" href="options.css">
 </head>
 <body>
-  <main class="settings">
-    <h1>Rail Booking Autofill</h1>
-    <p class="hint">Works on the IRCTC website (irctc.co.in). Not affiliated with or endorsed by IRCTC or Indian Railways.</p>
-    <p class="hint">Ticked passengers are added automatically when the IRCTC passenger details page opens. You can also tick them from the extension icon. Data is stored only in this browser.</p>
-    <form id="settingsForm" novalidate>
-      <section class="card">
-        <label class="toggle-field">
-          <input type="checkbox" id="autofillEnabled">
+  <header class="hero">
+    <div class="hero-inner">
+      <div class="brand">
+        <img class="brand-logo" src="../../assets/icons/icon.svg" alt="">
+        <div>
+          <h1>Rail Booking Autofill</h1>
+          <p class="hero-subtitle">Your journey, passengers and preferences, ready the moment IRCTC opens.</p>
+        </div>
+      </div>
+      <div class="hero-switch">
+        <label class="switch-field">
+          <input type="checkbox" id="autofillEnabled" class="switch">
           <span>Auto-fill on IRCTC</span>
         </label>
-        <p class="hint">When off, the extension does nothing on IRCTC pages until you click "Fill now" in the extension popup or press Alt+Shift+P.</p>
-      </section>
+        <p class="hero-hint">When off, the extension does nothing on IRCTC pages until you click "Fill now" in the extension popup or press Alt+Shift+P.</p>
+      </div>
+    </div>
+  </header>
+  <div class="track-strip"></div>
+  <main class="settings">
+    <form id="settingsForm" novalidate>
       <section class="card">
-        <h2>Journey search</h2>
-        <p class="hint">Filled on the IRCTC train search page. You still click "Search Trains" yourself.</p>
+        <div class="card-title">
+          <img src="../../assets/art/icon-route.svg" alt="">
+          <div>
+            <h2>Journey search</h2>
+            <p class="hint">Filled on the IRCTC train search page. You still click "Search Trains" yourself.</p>
+          </div>
+        </div>
         <p id="stationListStatus" class="hint"></p>
         <div id="stationListNotice" class="notice" hidden>
           <p id="stationListNoticeText"></p>
           <button type="button" id="loadStationsButton" class="btn btn-secondary">Load station list from IRCTC</button>
         </div>
-        <div class="journey-grid">
-          <div class="route-row">
-            <div class="station-picker">
-              <label for="fromStation">From station</label>
-              <input type="text" id="fromStation" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="fromStationList" placeholder="Type station name or code">
-              <ul id="fromStationList" class="station-suggestions" role="listbox" hidden></ul>
-            </div>
-            <button type="button" id="swapStationsButton" class="btn btn-secondary btn-swap" aria-label="Swap From and To stations" title="Swap From and To">&#8644;</button>
-            <div class="station-picker">
-              <label for="toStation">To station</label>
-              <input type="text" id="toStation" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="toStationList" placeholder="Type station name or code">
-              <ul id="toStationList" class="station-suggestions" role="listbox" hidden></ul>
-            </div>
+        <div class="route-row">
+          <div class="station-picker">
+            <label for="fromStation">From station</label>
+            <input type="text" id="fromStation" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="fromStationList" placeholder="Type station name or code">
+            <ul id="fromStationList" class="station-suggestions" role="listbox" hidden></ul>
           </div>
+          <button type="button" id="swapStationsButton" class="swap-button" aria-label="Swap From and To stations" title="Swap From and To">&#8644;</button>
+          <div class="station-picker">
+            <label for="toStation">To station</label>
+            <input type="text" id="toStation" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="toStationList" placeholder="Type station name or code">
+            <ul id="toStationList" class="station-suggestions" role="listbox" hidden></ul>
+          </div>
+        </div>
+        <div class="journey-grid">
           <label class="field">
             <span>Journey date</span>
             <select id="dateMode"></select>
@@ -60,12 +75,16 @@
       </section>
       <section class="card">
         <div class="card-header">
-          <div>
-            <h2>Passengers</h2>
-            <p id="selectionSummary" class="hint"></p>
+          <div class="card-title">
+            <img src="../../assets/art/icon-passengers.svg" alt="">
+            <div>
+              <h2>Passengers</h2>
+              <p id="selectionSummary" class="hint"></p>
+            </div>
           </div>
           <button type="button" id="addPassengerButton" class="btn btn-secondary">+ Add passenger</button>
         </div>
+        <p class="hint">Ticked passengers are added automatically when the IRCTC passenger details page opens, in this order. You can also tick them from the extension icon.</p>
         <div class="passenger-grid passenger-grid--head">
           <span></span>
           <span>Fill</span>
@@ -76,38 +95,47 @@
           <span></span>
         </div>
         <div id="passengerList"></div>
-        <p id="emptyMessage" class="hint">No passengers added yet.</p>
+        <p id="emptyMessage" class="empty">No passengers added yet.</p>
       </section>
-      <section class="card">
-        <h2>Contact</h2>
-        <label class="field">
-          <span>Mobile number (optional)</span>
-          <input type="text" id="mobileNumber" inputmode="numeric" maxlength="10" placeholder="10 digit mobile number">
-        </label>
-      </section>
-      <section class="card">
-        <h2>Booking options</h2>
-        <div class="options-grid">
+      <div class="card-pair">
+        <section class="card">
+          <div class="card-title">
+            <img src="../../assets/art/icon-contact.svg" alt="">
+            <h2>Contact</h2>
+          </div>
           <label class="field">
-            <span>Payment option</span>
-            <select id="paymentType"></select>
+            <span>Mobile number (optional)</span>
+            <input type="text" id="mobileNumber" inputmode="numeric" maxlength="10" placeholder="10 digit mobile number">
           </label>
-          <label class="field">
-            <span>Travel insurance</span>
-            <select id="travelInsurance"></select>
-          </label>
-          <label class="field">
-            <span>Consider for auto upgradation</span>
-            <select id="autoUpgradation"></select>
-          </label>
-        </div>
-        <p class="hint">"Book only if confirm berths are allotted" is always selected. Press Alt+Shift+P on the IRCTC page to fill again (change it at chrome://extensions/shortcuts).</p>
-      </section>
+        </section>
+        <section class="card">
+          <div class="card-title">
+            <img src="../../assets/art/icon-booking.svg" alt="">
+            <h2>Booking options</h2>
+          </div>
+          <div class="options-grid">
+            <label class="field">
+              <span>Payment option</span>
+              <select id="paymentType"></select>
+            </label>
+            <label class="field">
+              <span>Travel insurance</span>
+              <select id="travelInsurance"></select>
+            </label>
+            <label class="field">
+              <span>Auto upgradation</span>
+              <select id="autoUpgradation"></select>
+            </label>
+          </div>
+        </section>
+      </div>
+      <p class="hint">"Book only if confirm berths are allotted" is always selected. Press Alt+Shift+P on the IRCTC page to fill again (change it at chrome://extensions/shortcuts).</p>
       <div class="actions">
         <span id="statusMessage" class="status" role="status"></span>
         <button type="submit" class="btn btn-primary">Save</button>
       </div>
     </form>
+    <footer class="page-footer">Works on the IRCTC website (irctc.co.in). Not affiliated with or endorsed by IRCTC or Indian Railways. Data is stored only in this browser.</footer>
   </main>
   <template id="passengerRowTemplate">
     <div class="passenger-grid passenger-row">

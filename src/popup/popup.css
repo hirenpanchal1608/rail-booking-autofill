@@ -1,16 +1,26 @@
-* {
-  box-sizing: border-box;
-}
-
 body {
-  width: 320px;
-  margin: 0;
-  color: #20242c;
-  font: 13px/1.4 Arial, sans-serif;
+  width: 360px;
+  font-size: 13px;
+  line-height: 1.4;
 }
 
-.popup {
-  padding: 14px;
+.popup-hero {
+  padding: 12px 14px 14px;
+}
+
+.popup-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.popup-brand .brand-logo {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
 }
 
 .autofill-bar {
@@ -18,82 +28,110 @@ body {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  margin-bottom: 12px;
-  padding-bottom: 12px;
-  border-bottom: 1px solid #dfe4eb;
-}
-
-.autofill-toggle {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.fill-button {
-  padding: 6px 12px;
-  border: 0;
-  border-radius: 6px;
-  background: #213d77;
-  color: #fff;
-  font: inherit;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.route {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 12px;
   padding: 8px 10px;
-  background: #eef5ff;
-  border-radius: 6px;
+  background: rgba(18, 32, 74, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 10px;
 }
 
-.route-text {
+.autofill-bar .btn {
+  padding: 6px 14px;
+}
+
+.popup {
+  padding: 12px 14px 14px;
+}
+
+.ticket {
+  margin-bottom: 14px;
+  padding: 10px 12px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-left: 5px solid var(--saffron);
+  border-radius: 10px;
+  box-shadow: var(--shadow);
+}
+
+.ticket[hidden] {
+  display: none;
+}
+
+.ticket-route {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 8px;
+}
+
+.ticket-stop {
+  display: flex;
+  flex-direction: column;
   min-width: 0;
 }
 
-.route-label {
-  display: block;
-  color: #687085;
-  font-size: 11px;
+.ticket-stop--to {
+  align-items: flex-end;
+  text-align: right;
 }
 
-#routeText {
+.ticket-label {
+  color: var(--muted);
+  font-size: 10px;
   font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
 }
 
-.route .link-button {
-  flex-shrink: 0;
-  margin-left: 0;
+.ticket-code {
+  color: var(--navy);
+  font-size: 20px;
+  line-height: 1.2;
+}
+
+.ticket-name {
+  overflow: hidden;
+  max-width: 100%;
+  color: var(--muted);
+  font-size: 11px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.ticket-details {
+  margin: 8px 0 0;
+  padding-top: 6px;
+  color: var(--navy);
+  font-size: 12px;
+  font-weight: 700;
+  text-align: center;
+  border-top: 1px dashed var(--line);
+}
+
+.ticket-details:empty {
+  display: none;
 }
 
 .popup-header {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  margin-bottom: 10px;
+  margin-bottom: 8px;
 }
 
 h1 {
   margin: 0;
-  color: #213d77;
+  color: var(--navy);
   font-size: 15px;
 }
 
 .summary,
-.passenger-meta,
-.empty {
-  color: #687085;
+.passenger-meta {
+  color: var(--muted);
   font-size: 12px;
 }
 
 .passenger-list {
-  max-height: 360px;
+  max-height: 320px;
   margin: 0;
   padding: 0;
   overflow-y: auto;
@@ -103,26 +141,16 @@ h1 {
 .passenger-item {
   display: flex;
   align-items: center;
+  margin-bottom: 6px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--saffron);
+  border-radius: 8px;
 }
 
-.passenger-item.is-dragging {
-  opacity: 0.6;
-}
-
-.drag-handle {
-  padding: 4px 2px;
-  border: 0;
-  background: none;
-  color: #9aa1ad;
+.passenger-item .drag-handle {
+  padding: 4px 2px 4px 6px;
   font-size: 14px;
-  letter-spacing: -4px;
-  cursor: grab;
-  touch-action: none;
-}
-
-.drag-handle:hover,
-.drag-handle:focus-visible {
-  color: #213d77;
 }
 
 .passenger-item label {
@@ -131,13 +159,17 @@ h1 {
   grid-template-columns: 20px 1fr auto;
   align-items: center;
   gap: 8px;
-  padding: 8px;
-  border-radius: 6px;
+  padding: 8px 10px 8px 4px;
+  border-radius: 0 8px 8px 0;
   cursor: pointer;
 }
 
 .passenger-item label:hover {
-  background: #eef5ff;
+  background: var(--saffron-soft);
+}
+
+.passenger-item input {
+  accent-color: var(--saffron);
 }
 
 .passenger-item input:disabled + .passenger-name {
@@ -148,17 +180,29 @@ h1 {
   font-weight: 700;
 }
 
+.empty {
+  margin: 0;
+  padding: 14px;
+  color: var(--muted);
+  font-size: 12px;
+  text-align: center;
+  background: #fff;
+  border: 1px dashed var(--line);
+  border-radius: 8px;
+}
+
 .popup-footer {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 8px;
   margin-top: 10px;
   padding-top: 10px;
-  border-top: 1px solid #dfe4eb;
+  border-top: 1px solid var(--line);
 }
 
 .status {
-  color: #1e7e34;
+  color: var(--success);
   font-size: 12px;
 }
 
@@ -167,8 +211,12 @@ h1 {
   padding: 0;
   border: 0;
   background: none;
-  color: #213d77;
+  color: var(--navy);
   font: inherit;
   font-weight: 700;
   cursor: pointer;
+}
+
+.link-button:hover {
+  text-decoration: underline;
 }
